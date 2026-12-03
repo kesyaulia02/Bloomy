@@ -1,0 +1,30 @@
+﻿# Environment dan rahasia
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+build/
+
+# IDE
+.vscode/
+.idea/
+
+# Log
+*.log
+
+# Kunci dan sertifikat
+*.pem
+*.key
+
+# File sistem
+.DS_Store
+Thumbs.db
