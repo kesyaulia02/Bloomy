@@ -28,3 +28,26 @@ build/
 # File sistem
 .DS_Store
 Thumbs.db
+
+# Local database backups
+/backups/
+/server/aiven-products-backup.json
+
+# Backend build output
+/server/dist/
+/server/node_modules/
+
+# Temporary database test scripts
+/server/test-db.ts
+/server/test-user-db.ts
+
+# Temporary migration helpers
+/server/apply-aiven-migration.cjs
+/server/check-aiven-columns.cjs
+/server/migrate-local-to-aiven.cjs
+
+# Old migration backup
+/server/drizzle-stale/
+
+# Allow Aiven CA certificate only
+!/server/certs/ca.pem
