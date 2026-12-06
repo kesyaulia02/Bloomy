@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 class OrderService {
-  static const String baseUrl = 'http://localhost:3000/api/v1';
+  static const String baseUrl = 'https://bloomy-production.up.railway.app/api/v1';
 
   Future<Map<String, dynamic>> createOrder({
     required String token,
@@ -58,3 +58,4 @@ class OrderService {
     throw Exception(result['message'] ?? 'Gagal mengambil pesanan');
   }
 }
+

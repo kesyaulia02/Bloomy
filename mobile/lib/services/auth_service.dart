@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 class AuthService {
-  static const String baseUrl = 'http://localhost:3000/api/v1';
+  static const String baseUrl = 'https://bloomy-production.up.railway.app/api/v1';
 
   Future<Map<String, dynamic>> login({
     required String email,
@@ -55,3 +55,4 @@ class AuthService {
     throw Exception(result['message'] ?? 'Registrasi gagal');
   }
 }
+

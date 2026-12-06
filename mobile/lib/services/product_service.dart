@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 class ProductService {
-  static const String baseUrl = 'http://localhost:3000/api/v1';
+  static const String baseUrl = 'https://bloomy-production.up.railway.app/api/v1';
 
   Future<List<dynamic>> getProducts() async {
     final response = await http
@@ -24,3 +24,4 @@ class ProductService {
     throw Exception('Data produk tidak berhasil dimuat');
   }
 }
+
