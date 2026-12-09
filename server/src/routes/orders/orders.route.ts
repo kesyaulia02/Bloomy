@@ -255,4 +255,67 @@ router.get(
     }
 );
 
+ // DELETE: Menghapus pesanan milik pengguna
+router.delete(
+    "/:id",
+    authenticate,
+    authorize("user"),
+    async (req: AuthRequest, res) => {
+        try {
+            const orderId = Number(req.params.id);
+
+            if (!Number.isSafeInteger(orderId) || orderId <= 0) {
+                return res.status(400).json({
+                    success: false,
+                    message: "ID pesanan tidak valid",
+                });
+            }
+
+            const [order] = await db
+                .select()
+                .from(ordersTable)
+                .where(
+                    and(
+                        eq(ordersTable.id, orderId),
+                        eq(ordersTable.userId, req.user!.id)
+                    )
+                )
+                .limit(1);
+
+            if (!order) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Pesanan tidak ditemukan",
+                });
+            }
+
+            await db.transaction(async (tx) => {
+                await tx
+                    .delete(orderItemsTable)
+                    .where(eq(orderItemsTable.orderId, orderId));
+
+                await tx
+                    .delete(ordersTable)
+                    .where(
+                        and(
+                            eq(ordersTable.id, orderId),
+                            eq(ordersTable.userId, req.user!.id)
+                        )
+                    );
+            });
+
+            return res.status(200).json({
+                success: true,
+                message: "Pesanan berhasil dihapus",
+            });
+        } catch {
+            return res.status(500).json({
+                success: false,
+                message: "Gagal menghapus pesanan",
+            });
+        }
+    }
+);
+
+
 export default router;
