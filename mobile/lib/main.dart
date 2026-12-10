@@ -67,6 +67,8 @@ class _BloomyHomeState extends State<BloomyHome> {
 
   late Future<List<dynamic>> productsFuture;
   String searchQuery = '';
+  String selectedCategory = 'Semua';
+  bool showAllProducts = false;
   int selectedTab = 0;
   final Set<int> favorites = {};
 
@@ -469,18 +471,44 @@ class _BloomyHomeState extends State<BloomyHome> {
                             subtitle: Text(
                               'Rp ${price.toStringAsFixed(0)} x $quantity',
                             ),
-                            leading: IconButton(
-                              icon: const Icon(Icons.remove_circle_outline),
-                              onPressed: () {
-                                setState(() {
-                                  if (quantity <= 1) {
-                                    cart.remove(id);
-                                  } else {
-                                    cart[id] = quantity - 1;
-                                  }
-                                });
-                                setSheetState(() {});
-                              },
+                            leading: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(10),
+                                  child: SizedBox(
+                                    width: 54,
+                                    height: 54,
+                                    child: (product['imageUrl'] ?? '').toString().isNotEmpty
+                                        ? Image.network(
+                                            product['imageUrl'].toString(),
+                                            fit: BoxFit.cover,
+                                            errorBuilder: (_, _, _) => const ColoredBox(
+                                              color: palePink,
+                                              child: Icon(Icons.local_florist, color: darkPink),
+                                            ),
+                                          )
+                                        : const ColoredBox(
+                                            color: palePink,
+                                            child: Icon(Icons.local_florist, color: darkPink),
+                                          ),
+                                  ),
+                                ),
+                                IconButton(
+                                  tooltip: 'Kurangi jumlah',
+                                  icon: const Icon(Icons.remove_circle_outline, color: darkPink),
+                                  onPressed: () {
+                                    setState(() {
+                                      if (quantity <= 1) {
+                                        cart.remove(id);
+                                      } else {
+                                        cart[id] = quantity - 1;
+                                      }
+                                    });
+                                    setSheetState(() {});
+                                  },
+                                ),
+                              ],
                             ),
                             trailing: IconButton(
                               icon: const Icon(
@@ -922,7 +950,7 @@ class _BloomyHomeState extends State<BloomyHome> {
                       ClipRRect(
                         borderRadius: BorderRadius.circular(18),
                         child: SizedBox(
-                          height: 220,
+                          height: 250,
                           width: double.infinity,
                           child: imageUrl.isNotEmpty
                               ? Image.network(
@@ -966,7 +994,22 @@ class _BloomyHomeState extends State<BloomyHome> {
                         ),
                       ),
                       const SizedBox(height: 12),
-                      Text(description),
+                      Container(
+  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+  decoration: BoxDecoration(
+    color: palePink,
+    borderRadius: BorderRadius.circular(20),
+  ),
+  child: Text(
+    (product['categoryName'] ?? 'Bunga').toString(),
+    style: const TextStyle(
+      color: darkPink,
+      fontWeight: FontWeight.w600,
+    ),
+  ),
+),
+const SizedBox(height: 12),
+Text(description),
                       const SizedBox(height: 10),
                       Text(
                         stock > 0 ? 'Stok tersedia: $stock' : 'Stok habis',
@@ -1024,8 +1067,8 @@ class _BloomyHomeState extends State<BloomyHome> {
                                   addToCart(id, quantity, stock);
                                   Navigator.of(dialogContext).pop();
                                 },
-                          icon: const Icon(Icons.payment),
-                          label: const Text('Tambah ke Keranjang'),
+                          icon: const Icon(Icons.shopping_bag_outlined),
+                          label: const Text('Pesan Sekarang'),
                         ),
                       ),
                     ],
@@ -1051,95 +1094,22 @@ class _BloomyHomeState extends State<BloomyHome> {
   Widget build(BuildContext context) {
     // Halaman awal: wajib login sebelum membuka fitur utama.
     if (token == null) {
-      return Scaffold(
-        backgroundColor: palePink,
-        body: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(28),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 420),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 110,
-                      height: 110,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFFFE1E9),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.local_florist_rounded,
-                        size: 64,
-                        color: darkPink,
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    const Text(
-                      'BLOOMY',
-                      style: TextStyle(
-                        fontSize: 34,
-                        fontWeight: FontWeight.bold,
-                        color: darkPink,
-                        letterSpacing: 3,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    const Text(
-                      'Bunga indah, untuk setiap cerita.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 16, color: textColor),
-                    ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Temukan buket spesial untuk orang tersayang.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: Colors.black54, height: 1.5),
-                    ),
-                    const SizedBox(height: 36),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton.icon(
-                        onPressed: () => showAuthDialog(),
-                        icon: const Icon(Icons.login_rounded),
-                        label: const Text('Login'),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    SizedBox(
-                      width: double.infinity,
-                      child: OutlinedButton.icon(
-                        onPressed: () => showAuthDialog(register: true),
-                        icon: const Icon(
-                          Icons.person_add_alt_1_rounded,
-                          color: darkPink,
-                        ),
-                        label: const Text(
-                          'Buat Akun / Register',
-                          style: TextStyle(color: darkPink),
-                        ),
-                        style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          side: const BorderSide(color: pink),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    const Text(
-                      'Login atau daftar untuk mulai berbelanja.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 12, color: Colors.black54),
-                    ),
-                  ],
-                ),
-              ),
+      return BloomyAuthPage(
+        authService: authService,
+        onLoginSuccess: (newToken, userData) async {
+          if (!mounted) return;
+          setState(() {
+            token = newToken;
+            currentUser = userData;
+          });
+          await loadOrders();
+          if (!mounted) return;
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Login berhasil. Selamat datang di Bloomy!'),
             ),
-          ),
-        ),
+          );
+        },
       );
     }
 
@@ -1261,124 +1231,303 @@ class _BloomyHomeState extends State<BloomyHome> {
         final products = snapshot.data ?? [];
         final filtered = products.where((product) {
           final name = (product['name'] ?? '').toString().toLowerCase();
-          return name.contains(searchQuery.toLowerCase());
+          final matchesSearch = name.contains(searchQuery.toLowerCase());
+          final matchesCategory = selectedCategory == 'Semua' ||
+              name.contains(selectedCategory.toLowerCase());
+          return matchesSearch && matchesCategory;
         }).toList();
-
         return ListView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+          padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
           children: [
             Container(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.all(22),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [Color(0xFFFFE1E9), Color(0xFFFFF0F4)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Color(0xFFFFE0E9), Color(0xFFFFF5F7)],
                 ),
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.circular(26),
+                border: Border.all(color: const Color(0xFFF8DCE5)),
               ),
-              child: const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              child: Row(
                 children: [
-                  Text(
-                    'BLOOM YOUR DAY',
-                    style: TextStyle(
-                      color: darkPink,
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 2,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.75),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: const Text(
+                            'BLOOM YOUR DAY',
+                            style: TextStyle(
+                              color: darkPink,
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 1.5,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        const Text(
+                          'Bunga indah,\nuntuk setiap cerita.',
+                          style: TextStyle(
+                            color: textColor,
+                            fontSize: 25,
+                            height: 1.25,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        const Text(
+                          'Temukan buket spesial untuk orang tersayang.',
+                          style: TextStyle(
+                            color: Color(0xFF775B65),
+                            fontSize: 12,
+                            height: 1.5,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  SizedBox(height: 10),
-                  Text(
-                    'Bunga indah,\nuntuk setiap cerita.',
-                    style: TextStyle(
-                      color: textColor,
-                      fontSize: 27,
-                      height: 1.25,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  SizedBox(height: 10),
-                  Text(
-                    'Temukan buket spesial untuk orang tersayang.',
-                    style: TextStyle(color: textColor, height: 1.5),
-                  ),
-                  SizedBox(height: 8),
-                  Icon(Icons.local_florist_rounded, color: darkPink, size: 28),
+                  const SizedBox(width: 10),
+                  ClipRRect(
+  borderRadius: BorderRadius.circular(18),
+  child: SizedBox(
+    width: 100,
+    height: 100,
+    child: products.isNotEmpty &&
+            (products.first['imageUrl'] ?? '').toString().isNotEmpty
+        ? Image.network(
+            products.first['imageUrl'].toString(),
+            fit: BoxFit.cover,
+            errorBuilder: (_, _, _) => const ColoredBox(
+              color: Color(0xFFFFE8EE),
+              child: Icon(Icons.local_florist_rounded, size: 36, color: darkPink),
+            ),
+          )
+        : const ColoredBox(
+            color: Color(0xFFFFE8EE),
+            child: Icon(Icons.local_florist_rounded, size: 36, color: darkPink),
+          ),
+  ),
+),
                 ],
               ),
             ),
-            const SizedBox(height: 26),
+            const SizedBox(height: 28),
             const Text(
               'Temukan bunga',
               style: TextStyle(
-                fontSize: 21,
+                fontSize: 22,
                 fontWeight: FontWeight.bold,
                 color: textColor,
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 6),
+            const Text(
+              'Pilih bunga untuk momen spesialmu.',
+              style: TextStyle(fontSize: 13, color: Colors.black54),
+            ),
+            const SizedBox(height: 16),
             TextField(
               controller: searchController,
               onChanged: (value) => setState(() => searchQuery = value),
               decoration: InputDecoration(
-                hintText: 'Cari buket bunga...',
+                hintText: 'Cari nama bunga atau buket...',
+                hintStyle: const TextStyle(fontSize: 13, color: Colors.black45),
                 prefixIcon: const Icon(Icons.search_rounded, color: darkPink),
                 filled: true,
                 fillColor: Colors.white,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide.none,
+                contentPadding: const EdgeInsets.symmetric(vertical: 16),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(18),
+                  borderSide: const BorderSide(color: Color(0xFFF3DCE4)),
                 ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(18),
+                  borderSide: const BorderSide(color: pink, width: 1.5),
+                ),
+                suffixIcon: searchQuery.isNotEmpty
+                    ? IconButton(
+                        tooltip: 'Hapus pencarian',
+                        onPressed: () {
+                          searchController.clear();
+                          setState(() => searchQuery = '');
+                        },
+                        icon: const Icon(Icons.close_rounded, color: darkPink),
+                      )
+                    : null,
+              ),
+            ),
+            SizedBox(
+              height: 42,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: 5,
+                separatorBuilder: (context, index) =>
+                    const SizedBox(width: 8),
+                itemBuilder: (context, index) {
+                  const categories = [
+                    'Semua', 'Mawar', 'Lily', 'Matahari', 'Pastel'
+                  ];
+                  final category = categories[index];
+                  final selected = selectedCategory == category;
+                  return ChoiceChip(
+                    label: Text(category),
+                    selected: selected,
+                    showCheckmark: false,
+                    selectedColor: darkPink,
+                    backgroundColor: Colors.white,
+                    labelStyle: TextStyle(
+                      color: selected ? Colors.white : darkPink,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    side: BorderSide(
+                      color: selected ? darkPink : const Color(0xFFF3DCE4),
+                    ),
+                    onSelected: (_) {
+                      setState(() => selectedCategory = category);
+                    },
+                  );
+                },
               ),
             ),
             const SizedBox(height: 24),
+            const SizedBox(height: 28),
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                const Text(
-                  'Pilihan bunga',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: textColor,
+                const Expanded(
+                  child: Text(
+                    'Produk Terlaris',
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: textColor,
+                    ),
                   ),
                 ),
-                Text(
-                  '${filtered.length} produk',
-                  style: const TextStyle(color: darkPink),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 7,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFE8EF),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    '${filtered.length} produk',
+                    style: const TextStyle(
+                      color: darkPink,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
               ],
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
             if (filtered.isEmpty)
-              const Padding(
-                padding: EdgeInsets.all(24),
-                child: Center(child: Text('Produk tidak ditemukan.')),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 36,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: const Color(0xFFF3DCE4)),
+                ),
+                child: const Column(
+                  children: [
+                    Icon(
+                      Icons.local_florist_outlined,
+                      size: 42,
+                      color: darkPink,
+                    ),
+                    SizedBox(height: 10),
+                    Text(
+                      'Produk tidak ditemukan.',
+                      style: TextStyle(
+                        color: textColor,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    SizedBox(height: 4),
+                    Text(
+                      'Coba gunakan kata pencarian lain.',
+                      style: TextStyle(color: Colors.black54, fontSize: 12),
+                    ),
+                  ],
+                ),
               )
             else
               LayoutBuilder(
                 builder: (context, constraints) {
-                  final columns = constraints.maxWidth >= 850
+                  final columns = constraints.maxWidth >= 1100
+                      ? 4
+                      : constraints.maxWidth >= 750
                       ? 3
-                      : constraints.maxWidth >= 520
-                      ? 2
-                      : 1;
+                      : 2;
 
                   return GridView.builder(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
-                    itemCount: filtered.length,
+                    itemCount: showAllProducts ? filtered.length : (filtered.length > 3 ? 3 : filtered.length),
                     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: columns,
                       crossAxisSpacing: 14,
                       mainAxisSpacing: 14,
-                      mainAxisExtent: 320,
+                      mainAxisExtent: 350,
                     ),
                     itemBuilder: (context, index) =>
                         productCard(filtered[index]),
                   );
                 },
               ),
+            if (filtered.length > 3) ...[
+              const SizedBox(height: 18),
+              Center(
+                child: OutlinedButton.icon(
+                  onPressed: () {
+                    setState(() {
+                      showAllProducts = !showAllProducts;
+                    });
+                  },
+                  icon: Icon(
+                    showAllProducts
+                        ? Icons.keyboard_arrow_up_rounded
+                        : Icons.arrow_forward_rounded,
+                  ),
+                  label: Text(
+                    showAllProducts
+                        ? 'Tampilkan lebih sedikit'
+                        : 'Lihat semua produk',
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: darkPink,
+                    backgroundColor: Colors.white,
+                    side: const BorderSide(color: Color(0xFFF0C8D5)),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 22,
+                      vertical: 13,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ],
         );
       },
@@ -1826,6 +1975,363 @@ class _BloomyHomeState extends State<BloomyHome> {
               style: OutlinedButton.styleFrom(foregroundColor: darkPink),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+// Halaman autentikasi Bloomy dengan tampilan pink pastel.
+class BloomyAuthPage extends StatefulWidget {
+  final AuthService authService;
+  final Future<void> Function(String token, Map<String, dynamic> user)
+  onLoginSuccess;
+
+  const BloomyAuthPage({
+    super.key,
+    required this.authService,
+    required this.onLoginSuccess,
+  });
+
+  @override
+  State<BloomyAuthPage> createState() => _BloomyAuthPageState();
+}
+
+class _BloomyAuthPageState extends State<BloomyAuthPage> {
+  final formKey = GlobalKey<FormState>();
+  final usernameController = TextEditingController();
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
+
+  bool isRegister = false;
+  bool busy = false;
+  bool obscurePassword = true;
+  String? message;
+  bool messageIsError = false;
+
+  @override
+  void dispose() {
+    usernameController.dispose();
+    emailController.dispose();
+    passwordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> submit() async {
+    if (!formKey.currentState!.validate() || busy) return;
+
+    setState(() {
+      busy = true;
+      message = null;
+    });
+
+    try {
+      if (isRegister) {
+        await widget.authService.register(
+          username: usernameController.text.trim(),
+          email: emailController.text.trim(),
+          password: passwordController.text,
+        );
+
+        if (!mounted) return;
+        setState(() {
+          isRegister = false;
+          busy = false;
+          passwordController.clear();
+          message = 'Registrasi berhasil. Silakan login.';
+          messageIsError = false;
+        });
+        return;
+      }
+
+      final result = await widget.authService.login(
+        email: emailController.text.trim(),
+        password: passwordController.text,
+      );
+
+      final user = Map<String, dynamic>.from(result['user'] as Map);
+      final newToken = result['token']?.toString();
+
+      if (newToken == null || newToken.isEmpty) {
+        throw Exception('Token login tidak ditemukan.');
+      }
+      if (user['role']?.toString() != 'user') {
+        throw Exception('Gunakan akun pembeli dengan role user.');
+      }
+
+      await widget.onLoginSuccess(newToken, user);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        busy = false;
+        message = e.toString().replaceFirst('Exception: ', '');
+        messageIsError = true;
+      });
+    }
+  }
+
+  InputDecoration fieldDecoration(String hint, IconData icon) {
+    return InputDecoration(
+      hintText: hint,
+      prefixIcon: Icon(icon, color: const Color(0xFFB85C7A)),
+      filled: true,
+      fillColor: const Color(0xFFFFF5F7),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 17),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(18),
+        borderSide: BorderSide.none,
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(18),
+        borderSide: const BorderSide(color: Color(0xFFF5D9E1)),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(18),
+        borderSide: const BorderSide(color: Color(0xFFB85C7A), width: 1.5),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const darkPink = Color(0xFFB85C7A);
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFFFF5F7),
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 22),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 440),
+              child: Column(
+                children: [
+                  Container(
+                    width: 94,
+                    height: 94,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFE1E9),
+                      borderRadius: BorderRadius.circular(32),
+                    ),
+                    child: const Icon(
+                      Icons.local_florist_rounded,
+                      size: 57,
+                      color: darkPink,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  const Text(
+                    'BLOOMY',
+                    style: TextStyle(
+                      color: darkPink,
+                      fontSize: 32,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 4,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'Bunga indah, untuk setiap cerita.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: Color(0xFF80636D), fontSize: 14),
+                  ),
+                  const SizedBox(height: 28),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(24),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(28),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(
+                            0xFFB85C7A,
+                          ).withValues(alpha: 0.09),
+                          blurRadius: 28,
+                          offset: const Offset(0, 10),
+                        ),
+                      ],
+                    ),
+                    child: Form(
+                      key: formKey,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            isRegister
+                                ? 'Buat akun Bloomy'
+                                : 'Selamat datang kembali!',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: Color(0xFF382A30),
+                              fontSize: 23,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            isRegister
+                                ? 'Daftar untuk menemukan bunga favoritmu.'
+                                : 'Masuk dan temukan bunga spesial untuk orang tersayang.',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: Color(0xFF80636D),
+                              height: 1.5,
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+                          if (isRegister) ...[
+                            TextFormField(
+                              controller: usernameController,
+                              textInputAction: TextInputAction.next,
+                              decoration: fieldDecoration(
+                                'Nama pengguna',
+                                Icons.person_outline_rounded,
+                              ),
+                              validator: (value) =>
+                                  value == null || value.trim().isEmpty
+                                  ? 'Nama pengguna wajib diisi.'
+                                  : null,
+                            ),
+                            const SizedBox(height: 14),
+                          ],
+                          TextFormField(
+                            controller: emailController,
+                            keyboardType: TextInputType.emailAddress,
+                            textInputAction: TextInputAction.next,
+                            decoration: fieldDecoration(
+                              'Alamat email',
+                              Icons.mail_outline_rounded,
+                            ),
+                            validator: (value) {
+                              final email = value?.trim() ?? '';
+                              if (email.isEmpty || !email.contains('@')) {
+                                return 'Masukkan alamat email yang valid.';
+                              }
+                              return null;
+                            },
+                          ),
+                          const SizedBox(height: 14),
+                          TextFormField(
+                            controller: passwordController,
+                            obscureText: obscurePassword,
+                            textInputAction: TextInputAction.done,
+                            onFieldSubmitted: (_) => submit(),
+                            decoration:
+                                fieldDecoration(
+                                  'Kata sandi',
+                                  Icons.lock_outline_rounded,
+                                ).copyWith(
+                                  suffixIcon: IconButton(
+                                    onPressed: () => setState(
+                                      () => obscurePassword = !obscurePassword,
+                                    ),
+                                    icon: Icon(
+                                      obscurePassword
+                                          ? Icons.visibility_outlined
+                                          : Icons.visibility_off_outlined,
+                                      color: darkPink,
+                                    ),
+                                  ),
+                                ),
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Kata sandi wajib diisi.';
+                              }
+                              if (isRegister && value.length < 6) {
+                                return 'Kata sandi minimal 6 karakter.';
+                              }
+                              return null;
+                            },
+                          ),
+                          if (message != null) ...[
+                            const SizedBox(height: 14),
+                            Text(
+                              message!,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: messageIsError
+                                    ? const Color(0xFFB3261E)
+                                    : const Color(0xFF39805A),
+                                fontSize: 13,
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: 22),
+                          SizedBox(
+                            height: 54,
+                            child: FilledButton(
+                              onPressed: busy ? null : submit,
+                              style: FilledButton.styleFrom(
+                                backgroundColor: darkPink,
+                                foregroundColor: Colors.white,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(17),
+                                ),
+                              ),
+                              child: busy
+                                  ? const SizedBox(
+                                      width: 23,
+                                      height: 23,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2.5,
+                                        color: Colors.white,
+                                      ),
+                                    )
+                                  : Text(
+                                      isRegister ? 'Daftar Sekarang' : 'Masuk',
+                                      style: const TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                            ),
+                          ),
+                          const SizedBox(height: 18),
+                          Wrap(
+                            alignment: WrapAlignment.center,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Text(
+                                isRegister
+                                    ? 'Sudah punya akun? '
+                                    : 'Belum punya akun? ',
+                                style: const TextStyle(
+                                  color: Color(0xFF80636D),
+                                ),
+                              ),
+                              TextButton(
+                                onPressed: busy
+                                    ? null
+                                    : () => setState(() {
+                                        isRegister = !isRegister;
+                                        message = null;
+                                        passwordController.clear();
+                                      }),
+                                child: Text(
+                                  isRegister ? 'Masuk' : 'Daftar',
+                                  style: const TextStyle(
+                                    color: darkPink,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  const Text(
+                    'Temukan buket yang membuat hari lebih bermakna.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: Color(0xFF9A7B85), fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );
